@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoUI Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0c0c10;
+  --s1:#131318;
+  --s2:#1a1a22;
+  --border:#252530;
+  --border2:#30303e;
+  --red:#e8445a;
+  --green:#2ecc8a;
+  --yellow:#f5c842;
+  --blue:#4d8eff;
+  --text:#eeeef5;
+  --sub:#7a7a96;
+  --mono:'DM Mono',monospace;
+  --sans:'Bricolage Grotesque',sans-serif;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);display:flex;flex-direction:column}
+
+/* TOP BAR */
+.topbar{
+  height:48px;background:var(--s1);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;
+}
+.topbar-logo{font-weight:800;font-size:15px;letter-spacing:-0.5px}
+.topbar-logo em{color:var(--red);font-style:normal}
+.topbar-dot{width:5px;height:5px;border-radius:50%;background:var(--border2)}
+.topbar-sub{font-size:12px;color:var(--sub);font-family:var(--mono)}
+.topbar-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+.status-txt{font-size:11px;color:var(--sub);font-family:var(--mono)}
+
+/* LAYOUT */
+.workspace{display:flex;flex:1;overflow:hidden}
+
+/* LEFT SIDEBAR */
+.sidebar{
+  width:220px;background:var(--s1);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;
+}
+.sidebar-section{padding:16px 12px 8px;font-size:10px;color:var(--sub);font-family:var(--mono);letter-spacing:1.5px;text-transform:uppercase}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 14px;
+  cursor:pointer;border-radius:0;transition:all 0.15s;
+  font-size:13px;font-weight:500;color:var(--sub);
+  position:relative;border-left:2px solid transparent;
+}
+.nav-item:hover{background:rgba(255,255,255,0.04);color:var(--text)}
+.nav-item.active{
+  background:rgba(232,68,90,0.08);color:var(--text);
+  border-left-color:var(--red);
+}
+.nav-icon{font-size:15px;width:20px;text-align:center}
+.nav-count{margin-left:auto;background:var(--s2);border:1px solid var(--border2);
+  font-size:10px;font-family:var(--mono);padding:1px 7px;border-radius:4px;color:var(--sub)}
+
+.sidebar-divider{height:1px;background:var(--border);margin:8px 12px}
+
+/* HISTORY list in sidebar */
+.hist-item{
+  padding:9px 14px;cursor:pointer;transition:background 0.15s;
+  border-left:2px solid transparent;
+}
+.hist-item:hover{background:rgba(255,255,255,0.03);border-left-color:var(--border2)}
+.hist-item-name{font-size:12px;font-weight:500;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-item-meta{font-size:10px;color:var(--border2);font-family:var(--mono);margin-top:2px}
+.hist-empty{padding:12px 14px;font-size:11px;color:var(--border2);font-family:var(--mono)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* TABS */
+.tabs-bar{
+  height:38px;background:var(--s1);border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-end;padding:0 16px;gap:2px;flex-shrink:0;
+}
+.tab{
+  padding:0 16px;height:32px;display:flex;align-items:center;gap:7px;
+  font-size:12px;font-weight:500;color:var(--sub);cursor:pointer;
+  border:1px solid transparent;border-bottom:none;border-radius:6px 6px 0 0;
+  transition:all 0.15s;position:relative;top:1px;
+}
+.tab:hover{color:var(--text);background:rgba(255,255,255,0.03)}
+.tab.active{background:var(--bg);border-color:var(--border);color:var(--text)}
+.tab-icon{font-size:13px}
+.tab-close{
+  width:16px;height:16px;border-radius:3px;display:flex;align-items:center;
+  justify-content:center;font-size:11px;color:var(--sub);opacity:0;transition:opacity 0.1s;
+  background:none;border:none;cursor:pointer;
+}
+.tab:hover .tab-close{opacity:1}
+.tab-close:hover{background:rgba(255,255,255,0.1);color:var(--text)}
+
+/* CONTENT PANELS */
+.panel{display:none;flex:1;overflow:hidden;flex-direction:column}
+.panel.active{display:flex}
+
+/* GENERATE PANEL */
+.gen-panel{display:flex;flex:1;overflow:hidden}
+
+.gen-left{
+  flex:1;padding:24px;overflow-y:auto;display:flex;flex-direction:column;gap:20px;
+  border-right:1px solid var(--border);
+}
+
+.field-label{font-size:10px;font-family:var(--mono);color:var(--sub);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+
+/* TYPE SELECTOR */
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.type-card{
+  background:var(--s2);border:1px solid var(--border);border-radius:8px;
+  padding:10px 12px;cursor:pointer;transition:all 0.15s;
+  display:flex;align-items:center;gap:10px;
+}
+.type-card:hover{border-color:var(--border2)}
+.type-card.active{border-color:var(--red);background:rgba(232,68,90,0.08)}
+.type-emoji{font-size:18px}
+.type-info{}
+.type-name{font-size:12px;font-weight:600}
+.type-desc{font-size:10px;color:var(--sub);font-family:var(--mono)}
+
+/* PROMPT */
+.prompt-area{
+  background:var(--s2);border:1px solid var(--border);border-radius:8px;
+  padding:14px;transition:border-color 0.2s;position:relative;
+}
+.prompt-area:focus-within{border-color:var(--red)}
+textarea{
+  width:100%;background:none;border:none;outline:none;resize:none;
+  color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;
+  min-height:100px;
+}
+textarea::placeholder{color:var(--border2)}
+.prompt-footer{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.char-c{font-size:10px;font-family:var(--mono);color:var(--border2)}
+
+/* QUICK PROMPTS */
+.quick-grid{display:flex;flex-direction:column;gap:4px}
+.quick-btn{
+  background:var(--s2);border:1px solid var(--border);border-radius:6px;
+  padding:8px 12px;text-align:left;cursor:pointer;transition:all 0.15s;
+  font-family:var(--sans);font-size:12px;color:var(--sub);
+  display:flex;align-items:center;gap:8px;
+}
+.quick-btn:hover{border-color:var(--border2);color:var(--text)}
+.quick-arrow{margin-left:auto;opacity:0.4;font-size:11px}
+
+/* GENERATE BTN */
+.gen-btn{
+  background:var(--red);border:none;border-radius:8px;padding:14px;
+  color:white;font-family:var(--sans);font-size:14px;font-weight:700;
+  cursor:pointer;transition:all 0.2s;display:flex;align-items:center;
+  justify-content:center;gap:10px;
+}
+.gen-btn:hover{background:#f05470;transform:translateY(-1px)}
+.gen-btn:active{transform:none}
+.gen-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+
+/* SPINNER */
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:s 0.6s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+
+/* RIGHT — output */
+.gen-right{
+  width:420px;display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;
+}
+.output-header{
+  height:38px;background:var(--s1);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 14px;gap:8px;flex-shrink:0;
+}
+.win-dots{display:flex;gap:5px}
+.wd{width:10px;height:10px;border-radius:50%}
+.wd-r{background:#ff5f56}.wd-y{background:#ffbd2e}.wd-g{background:#27c93f}
+.output-title{font-size:11px;font-family:var(--mono);color:var(--sub);flex:1;text-align:center}
+.lang-tag{font-size:10px;font-family:var(--mono);color:var(--green);background:rgba(46,204,138,0.1);border:1px solid rgba(46,204,138,0.2);padding:2px 8px;border-radius:4px}
+
+.code-wrap{flex:1;overflow:auto;background:var(--bg);padding:16px}
+pre{font-family:var(--mono);font-size:12px;line-height:1.75;color:#9999bb;white-space:pre}
+.empty-state{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;padding:32px;text-align:center;
+}
+.empty-icon{font-size:40px;opacity:0.3}
+.empty-title{font-size:13px;font-weight:600;color:var(--sub)}
+.empty-sub{font-size:11px;color:var(--border2);font-family:var(--mono);line-height:1.6}
+
+.code-actions{
+  border-top:1px solid var(--border);padding:10px 14px;
+  display:flex;gap:8px;background:var(--s1);flex-shrink:0;
+}
+.act-btn{
+  flex:1;padding:8px;border-radius:6px;font-family:var(--sans);font-size:12px;
+  font-weight:600;cursor:pointer;transition:all 0.15s;border:1px solid var(--border);
+  background:var(--s2);color:var(--sub);display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.act-btn:hover{border-color:var(--border2);color:var(--text)}
+.act-btn.primary{background:rgba(232,68,90,0.12);border-color:rgba(232,68,90,0.3);color:var(--red)}
+.act-btn.primary:hover{background:rgba(232,68,90,0.2)}
+
+/* HISTORY PANEL */
+.hist-panel{flex:1;overflow-y:auto;padding:20px}
+.hist-grid{display:flex;flex-direction:column;gap:8px}
+.hist-card{
+  background:var(--s2);border:1px solid var(--border);border-radius:8px;
+  padding:14px;cursor:pointer;transition:all 0.15s;
+}
+.hist-card:hover{border-color:var(--border2)}
+.hist-card-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.hist-type-tag{font-size:10px;font-family:var(--mono);padding:2px 8px;border-radius:4px;font-weight:500}
+.hist-card-prompt{font-size:12px;color:var(--sub);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hist-card-time{font-size:10px;font-family:var(--mono);color:var(--border2);margin-top:6px}
+.hist-empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:200px;gap:10px;text-align:center}
+
+/* INSTALL PANEL */
+.install-panel{flex:1;overflow-y:auto;padding:24px;max-width:680px}
+.install-panel h2{font-size:18px;font-weight:700;margin-bottom:4px}
+.install-panel .sub{font-size:13px;color:var(--sub);margin-bottom:24px}
+.step-row{display:flex;gap:14px;margin-bottom:20px}
+.step-num{
+  width:32px;height:32px;border-radius:8px;background:var(--red);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;flex-shrink:0;
+}
+.step-body{}
+.step-title{font-size:13px;font-weight:700;margin-bottom:4px}
+.step-desc{font-size:12px;color:var(--sub);line-height:1.6}
+.step-code{
+  background:var(--s2);border:1px solid var(--border);border-radius:6px;
+  padding:10px 12px;font-family:var(--mono);font-size:11px;color:var(--green);
+  margin-top:8px;
+}
+.tip-box{
+  background:rgba(77,142,255,0.08);border:1px solid rgba(77,142,255,0.2);
+  border-radius:8px;padding:14px;margin-top:20px;
+}
+.tip-box .tip-title{font-size:12px;font-weight:700;color:var(--blue);margin-bottom:6px}
+.tip-box p{font-size:12px;color:var(--sub);line-height:1.6}
+
+/* ABOUT PANEL */
+.about-panel{flex:1;padding:24px;overflow-y:auto;max-width:600px}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:20px;right:20px;background:var(--s2);border:1px solid var(--green);
+  color:var(--green);padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;
+  font-family:var(--mono);display:flex;align-items:center;gap:8px;
+  transform:translateY(60px);opacity:0;transition:all 0.25s cubic-bezier(0.175,0.885,0.32,1.275);
+  z-index:999;
+}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* syntax */
+.cm{color:#555570;font-style:italic}
+.kw{color:#e8445a}
+.str{color:#2ecc8a}
+.num{color:#f5c842}
+.fn{color:#4d8eff}
+.prop{color:#c792ea}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">Ro<em>UI</em> Studio</div>
+  <div class="topbar-dot"></div>
+  <div class="topbar-sub">v1.0.0</div>
+  <div class="topbar-right">
+    <div class="status-dot"></div>
+    <div class="status-txt">Claude API</div>
+  </div>
+</div>
+
+<div class="workspace">
+
+  <!-- LEFT SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">Navigation</div>
+    <div class="nav-item active" onclick="switchTab('generate')">
+      <span class="nav-icon">⚡</span> Générer
+    </div>
+    <div class="nav-item" onclick="switchTab('history')">
+      <span class="nav-icon">🕓</span> Historique
+      <span class="nav-count" id="histCount">0</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('install')">
+      <span class="nav-icon">📦</span> Installation
+    </div>
+    <div class="nav-item" onclick="switchTab('about')">
+      <span class="nav-icon">✦</span> À propos
+    </div>
+
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">Récents</div>
+    <div id="recentList">
+      <div class="hist-empty">Aucune génération</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TABS -->
+    <div class="tabs-bar" id="tabsBar">
+      <div class="tab active" data-tab="generate">
+        <span class="tab-icon">⚡</span> Générateur
+      </div>
+    </div>
+
+    <!-- GENERATE PANEL -->
+    <div class="panel active" id="panel-generate">
+      <div class="gen-panel">
+
+        <!-- LEFT INPUT -->
+        <div class="gen-left">
+
+          <div>
+            <div class="field-label">Type d'UI</div>
+            <div class="type-grid">
+              <div class="type-card active" data-type="shop" onclick="setType(this)">
+                <div class="type-emoji">🛒</div>
+                <div class="type-info">
+                  <div class="type-name">Shop</div>
+                  <div class="type-desc">Boutique items</div>
+                </div>
+              </div>
+              <div class="type-card" data-type="hud" onclick="setType(this)">
+                <div class="type-emoji">❤️</div>
+                <div class="type-info">
+                  <div class="type-name">HUD</div>
+                  <div class="type-desc">Vie, stats</div>
+                </div>
+              </div>
+              <div class="type-card" data-type="menu" onclick="setType(this)">
+                <div class="type-emoji">📋</div>
+                <div class="type-info">
+                  <div class="type-name">Menu</div>
+                  <div class="type-desc">Menu principal</div>
+                </div>
+              </div>
+              <div class="type-card" data-type="inventory" onclick="setType(this)">
+                <div class="type-emoji">🎒</div>
+                <div class="type-info">
+                  <div class="type-name">Inventaire</div>
+                  <div class="type-desc">Grille d'items</div>
+                </div>
+              </div>
+              <div class="type-card" data-type="dialog" onclick="setType(this)">
+                <div class="type-emoji">💬</div>
+                <div class="type-info">
+                  <div class="type-name">Dialogue</div>
+                  <div class="type-desc">NPC / quête</div>
+                </div>
+              </div>
+              <div class="type-card" data-type="leaderboard" onclick="setType(this)">
+                <div class="type-emoji">🏆</div>
+                <div class="type-info">
+                  <div class="type-name">Leaderboard</div>
+                  <div class="type-desc">Classement</div>
+                </div>
+              </div>
+              <div class="type-card" data-type="settings" onclick="setType(this)">
+                <div class="type-emoji">⚙️</div>
+                <div class="type-info">
+                  <div class="type-name">Settings</div>
+                  <div class="type-desc">Paramètres</div>
+                </div>
+              </div>
+              <div class="type-card" data-type="notification" onclick="setType(this)">
+                <div class="type-emoji">🔔</div>
+                <div class="type-info">
+                  <div class="type-name">Notification</div>
+                  <div class="type-desc">Popup / alerte</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="field-label">Prompt</div>
+            <div class="prompt-area">
+              <textarea id="promptInput" placeholder="Décris ton UI... Ex: Shop sombre avec 3 items, chaque item a une image, un nom, un prix en pièces dorées et un bouton vert Acheter. Animation au hover." maxlength="600" oninput="updateChar()"></textarea>
+              <div class="prompt-footer">
+                <span class="char-c" id="charC">0/600</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="field-label">Prompts rapides</div>
+            <div class="quick-grid">
+              <button class="quick-btn" onclick="useQuick('Shop avec 3 items, fond sombre, boutons verts et prix en or')">
+                🛒 Shop dark avec items et prix
+                <span class="quick-arrow">↗</span>
+              </button>
+              <button class="quick-btn" onclick="useQuick('HUD avec barre de vie rouge, barre d\'énergie bleue, et compteur de pièces en haut à droite')">
+                ❤️ HUD avec vie, énergie, argent
+                <span class="quick-arrow">↗</span>
+              </button>
+              <button class="quick-btn" onclick="useQuick('Menu principal avec boutons Play, Paramètres et Quitter, fond avec particules animées')">
+                📋 Menu principal animé
+                <span class="quick-arrow">↗</span>
+              </button>
+              <button class="quick-btn" onclick="useQuick('Inventaire grille 4x4, slots avec bordure, item sélectionné surligné en bleu, infos à droite')">
+                🎒 Inventaire grille 4x4
+                <span class="quick-arrow">↗</span>
+              </button>
+              <button class="quick-btn" onclick="useQuick('Notification popup en bas à droite, fond sombre arrondi, icône + message + durée 3 secondes puis disparaît')">
+                🔔 Popup notification animée
+                <span class="quick-arrow">↗</span>
+              </button>
+            </div>
+          </div>
+
+          <button class="gen-btn" id="genBtn" onclick="generate()">
+            <span id="genBtnContent">⚡ Générer le code Luau</span>
+          </button>
+
+        </div>
+
+        <!-- RIGHT OUTPUT -->
+        <div class="gen-right">
+          <div class="output-header">
+            <div class="win-dots"><div class="wd wd-r"></div><div class="wd wd-y"></div><div class="wd wd-g"></div></div>
+            <div class="output-title" id="outputTitle">output.lua</div>
+            <div class="lang-tag">Luau</div>
+          </div>
+          <div id="emptyState" class="empty-state">
+            <div class="empty-icon">🖥️</div>
+            <div class="empty-title">Aucun code généré</div>
+            <div class="empty-sub">Choisis un type d'UI,<br>décris ce que tu veux,<br>puis clique sur Générer.</div>
+          </div>
+          <div class="code-wrap" id="codeWrap" style="display:none">
+            <pre id="codeOut"></pre>
+          </div>
+          <div class="code-actions" id="codeActions" style="display:none">
+            <button class="act-btn primary" onclick="copyCode()">📋 Copier</button>
+            <button class="act-btn" onclick="downloadCode()">💾 .lua</button>
+            <button class="act-btn" onclick="regenerate()">🔄 Refaire</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- HISTORY PANEL -->
+    <div class="panel" id="panel-history">
+      <div class="hist-panel">
+        <div style="margin-bottom:20px">
+          <div style="font-size:17px;font-weight:700;margin-bottom:4px">Historique</div>
+          <div style="font-size:12px;color:var(--sub);font-family:var(--mono)">Toutes tes générations de cette session</div>
+        </div>
+        <div class="hist-grid" id="histGrid">
+          <div class="hist-empty-state">
+            <div style="font-size:32px;opacity:0.2">🕓</div>
+            <div style="font-size:13px;color:var(--sub)">Aucune génération pour l'instant</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INSTALL PANEL -->
+    <div class="panel" id="panel-install">
+      <div class="install-panel">
+        <h2>📦 Installer dans Roblox Studio</h2>
+        <div class="sub">4 étapes pour avoir ton UI dans ton jeu Roblox</div>
+
+        <div class="step-row">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Génère et copie le code</div>
+            <div class="step-desc">Va dans le Générateur, décris ton UI, clique sur Générer puis sur le bouton <strong>Copier</strong>.</div>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Ouvre Roblox Studio</div>
+            <div class="step-desc">Lance ton jeu dans Roblox Studio. Dans l'<strong>Explorer</strong> (View → Explorer), trouve <strong>StarterGui</strong>.</div>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Crée un LocalScript</div>
+            <div class="step-desc">Clic droit sur <strong>StarterGui</strong> → <em>Insert Object</em> → <strong>LocalScript</strong>. Double-clique dessus pour l'ouvrir.</div>
+            <div class="step-code">StarterGui &gt; LocalScript (new)</div>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Colle et teste</div>
+            <div class="step-desc">Colle le code copié, puis clique sur ▶ <strong>Play</strong> pour tester. Si ça marche, publie ton jeu !</div>
+          </div>
+        </div>
+
+        <div class="tip-box">
+          <div class="tip-title">💡 Conseil</div>
+          <p>Si tu veux que l'UI s'ouvre seulement quand le joueur appuie sur une touche ou clique un bouton, demande-le dans ton prompt : <em>"L'UI s'ouvre avec la touche E"</em></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT PANEL -->
+    <div class="panel" id="panel-about">
+      <div class="about-panel">
+        <div style="font-size:24px;font-weight:800;margin-bottom:4px">RoUI Studio</div>
+        <div style="font-size:12px;color:var(--sub);font-family:var(--mono);margin-bottom:24px">Générateur d'UI Roblox • Powered by Claude AI</div>
+        <div style="font-size:13px;color:var(--sub);line-height:1.8">
+          Ton outil personnel pour générer des interfaces Roblox en Luau via l'IA.<br><br>
+          Décris n'importe quelle UI → le code est généré instantanément et prêt à coller dans Roblox Studio.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastTxt"></span></div>
+
+<script>
+const TYPE_COLORS = {
+  shop:'#f5c842',hud:'#e8445a',menu:'#4d8eff',inventory:'#2ecc8a',
+  dialog:'#c792ea',leaderboard:'#ff8c42',settings:'#7a7a96',notification:'#4d8eff'
+};
+
+let selectedType = 'shop';
+let lastPrompt = '';
+let history = [];
+let lastCode = '';
+
+function switchTab(tab) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navMap = {generate:0,history:1,install:2,about:3};
+  document.querySelectorAll('.nav-item')[navMap[tab]].classList.add('active');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+}
+
+function setType(card) {
+  document.querySelectorAll('.type-card').forEach(c => c.classList.remove('active'));
+  card.classList.add('active');
+  selectedType = card.dataset.type;
+}
+
+function useQuick(text) {
+  document.getElementById('promptInput').value = text;
+  updateChar();
+}
+
+function updateChar() {
+  const v = document.getElementById('promptInput').value.length;
+  document.getElementById('charC').textContent = v+'/600';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastTxt').textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function setLoading(on) {
+  const btn = document.getElementById('genBtn');
+  const c = document.getElementById('genBtnContent');
+  btn.disabled = on;
+  if(on) c.innerHTML = '<div class="spin"></div> Génération...';
+  else c.innerHTML = '⚡ Générer le code Luau';
+}
+
+function syntaxHL(code) {
+  return code
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/(--[^\n]*)/g,'<span class="cm">$1</span>')
+    .replace(/\b(local|function|end|if|then|else|elseif|for|while|do|return|true|false|nil|not|and|or|in|repeat|until|break)\b/g,'<span class="kw">$1</span>')
+    .replace(/"([^"]*)"/g,'<span class="str">"$1"</span>')
+    .replace(/\b(\d+\.?\d*)\b/g,'<span class="num">$1</span>')
+    .replace(/\b(Instance\.new|TweenService|TweenInfo|Enum|game|script|Players|workspace|Vector2|Vector3|UDim|UDim2|Color3|CFrame|Humanoid|RunService|UserInputService)\b/g,'<span class="fn">$1</span>');
+}
+
+function showCode(code, type) {
+  lastCode = code;
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('codeWrap').style.display = 'block';
+  document.getElementById('codeActions').style.display = 'flex';
+  document.getElementById('codeOut').innerHTML = syntaxHL(code);
+  document.getElementById('outputTitle').textContent = type + '.lua';
+}
+
+function addToHistory(type, prompt, code) {
+  const entry = {type, prompt, code, time: new Date()};
+  history.unshift(entry);
+  document.getElementById('histCount').textContent = history.length;
+  renderHistory();
+  renderRecent();
+}
+
+function renderHistory() {
+  const grid = document.getElementById('histGrid');
+  if(!history.length) {
+    grid.innerHTML = '<div class="hist-empty-state"><div style="font-size:32px;opacity:0.2">🕓</div><div style="font-size:13px;color:var(--sub)">Aucune génération</div></div>';
+    return;
+  }
+  grid.innerHTML = history.map((h,i) => `
+    <div class="hist-card" onclick="loadHistory(${i})">
+      <div class="hist-card-top">
+        <span class="hist-type-tag" style="background:${TYPE_COLORS[h.type]}22;color:${TYPE_COLORS[h.type]};border:1px solid ${TYPE_COLORS[h.type]}44">${h.type}</span>
+      </div>
+      <div class="hist-card-prompt">${h.prompt}</div>
+      <div class="hist-card-time">${h.time.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>
+    </div>
+  `).join('');
+}
+
+function renderRecent() {
+  const list = document.getElementById('recentList');
+  if(!history.length) { list.innerHTML = '<div class="hist-empty">Aucune génération</div>'; return; }
+  list.innerHTML = history.slice(0,5).map((h,i) => `
+    <div class="hist-item" onclick="loadHistory(${i})">
+      <div class="hist-item-name">${h.type} — ${h.prompt.substring(0,28)}${h.prompt.length>28?'…':''}</div>
+      <div class="hist-item-meta">${h.time.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>
+    </div>
+  `).join('');
+}
+
+function loadHistory(i) {
+  const h = history[i];
+  showCode(h.code, h.type);
+  switchTab('generate');
+}
+
+async function generate() {
+  const prompt = document.getElementById('promptInput').value.trim();
+  if(!prompt) { showToast('✗ Écris un prompt !'); return; }
+  lastPrompt = prompt;
+  setLoading(true);
+
+  const typeNames = {
+    shop:'shop',hud:'hud',menu:'menu',inventory:'inventory',
+    dialog:'dialog',leaderboard:'leaderboard',settings:'settings',notification:'notification'
+  };
+
+  const sys = `Tu es un expert Roblox UI developer. Tu génères UNIQUEMENT du code Luau fonctionnel pour Roblox Studio.
+
+RÈGLES STRICTES:
+- Code 100% Luau valide, exécutable dans un LocalScript dans StarterGui
+- Crée un ScreenGui dans game.Players.LocalPlayer.PlayerGui
+- Utilise Instance.new(), UDim2.new(), Color3.fromRGB(), TweenService si animation demandée
+- Gère MouseButton1Click pour les boutons interactifs
+- Code propre avec commentaires utiles
+- COMMENCE DIRECTEMENT par: -- RoUI: [nom]
+- ZÉRO markdown, ZÉRO backtick, ZÉRO texte avant ou après le code
+- Le code doit être complet et fonctionnel`;
+
+  const userMsg = `Type: ${typeNames[selectedType]}
+Description: ${prompt}
+
+Code Luau complet:`;
+
+  try {
+    const res = await fetch("/api/claude", {
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body: JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:1000,
+        system:sys,
+        messages:[{role:"user",content:userMsg}]
+      })
+    });
+
+    if(!res.ok) {
+      const err = await res.json();
+      showToast('✗ Erreur: ' + (err.error?.message || res.status));
+      setLoading(false);
+      return;
+    }
+
+    const data = await res.json();
+    const code = data.content.map(b=>b.text||'').join('').trim();
+    showCode(code, selectedType);
+    addToHistory(selectedType, prompt, code);
+    showToast('✓ Code généré !');
+  } catch(e) {
+    showToast('✗ Erreur réseau');
+    console.error(e);
+  }
+  setLoading(false);
+}
+
+function regenerate() {
+  if(lastPrompt) generate();
+}
+
+function copyCode() {
+  if(!lastCode) return;
+  navigator.clipboard.writeText(lastCode).then(()=>showToast('✓ Code copié !'));
+}
+
+function downloadCode() {
+  if(!lastCode) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lastCode],{type:'text/plain'}));
+  a.download = 'roui_'+selectedType+'.lua';
+  a.click();
+  showToast('✓ Fichier téléchargé !');
+}
+</script>
+</body>
+</html>
